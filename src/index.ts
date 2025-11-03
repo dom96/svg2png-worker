@@ -1,14 +1,9 @@
-import {
-  ConverterOptions,
-  ConvertOptions,
-  initialize,
-  svg2png,
-} from 'svg2png-wasm';
+import { initWasm, Resvg } from '@resvg/resvg-wasm';
 import marked from 'marked';
-import wasm from './svg2png_wasm_bg.wasm';
+import wasm from './index_bg.wasm';
 import roboto from './Roboto-Thin.ttf';
 
-const getOptionsFromUrl = (url: string): ConvertOptions => {
+const getOptionsFromUrl = (url: string) => {
   try {
     const { searchParams } = new URL(url);
     const scale = Number(searchParams.get('svg2png-scale')) || 1;
@@ -57,20 +52,25 @@ const handleRequest = async (req: Request): Promise<Response> => {
     const svg = await fetchSvg(svgUrl);
     if (svg instanceof Response) return svg;
 
-    await initialize(wasm).catch(() => {});
-    const options: ConverterOptions & ConvertOptions = {
-      ...getOptionsFromUrl(req.url),
-      fonts: await Promise.all([new Uint8Array(roboto)]),
-      defaultFontFamily: {
-        sansSerifFamily: 'Roboto',
-        serifFamily: 'Roboto',
-        cursiveFamily: 'Roboto',
-        fantasyFamily: 'Roboto',
-        monospaceFamily: 'Roboto',
+    await initWasm(wasm).catch(() => {});
+    const { scale = 1, backgroundColor } = getOptionsFromUrl(req.url);
+
+    const opts = {
+      fitTo: {
+        mode: 'zoom' as const,
+        value: scale,
+      },
+      font: {
+        loadSystemFonts: false,
+        fontBuffers: [new Uint8Array(roboto)],
+        defaultFontFamily: 'Roboto',
       },
     };
 
-    const buf = await svg2png(svg, options);
+    const resvg = new Resvg(svg, opts);
+    const pngData = resvg.render();
+    const buf = pngData.asPng();
+    // @ts-ignore
     return new Response(buf, { headers: { 'content-type': 'image/png' } });
   } catch (e) {
     return new Response(`${e}`, { status: 500 });

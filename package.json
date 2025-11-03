@@ -12,8 +12,8 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "marked": "^3.0.7",
-    "svg2png-wasm": "^1.1.0"
+    "@resvg/resvg-wasm": "^2.6.2",
+    "marked": "^3.0.7"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^13.0.5",
