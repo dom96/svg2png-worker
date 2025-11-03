@@ -1,27 +1,14 @@
 name = "svg2png-worker"
-type = "javascript"
-route = ''
-zone_id = ''
-usage_model = ''
-workers_dev = true
-compatibility_date = "2021-08-27" # required
-compatibility_flags = [ "formdata_parser_supports_files" ] # required
+main = "src/index.ts"
+compatibility_date = "2025-11-01"
 
-[build]
-command = "npm run build"
+# Wrangler 3+ uses automatic asset detection
+# WASM and other assets are automatically handled when imported
 
-[build.upload]
-dir = "dist"
-format = "modules"
-main = "./index.mjs"
-
-[[build.upload.rules]]
+[[rules]]
 globs = ["**/*.wasm"]
 type = "CompiledWasm"
 
-[[build.upload.rules]]
+[[rules]]
 globs = ["**/*.ttf"]
 type = "Data"
-
-# read more about configuring your Worker via wrangler.toml at:
-# https://developers.cloudflare.com/workers/cli-wrangler/configuration

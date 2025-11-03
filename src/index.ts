@@ -49,7 +49,7 @@ const handleRequest = async (req: Request): Promise<Response> => {
   try {
     const svgUrl = getSvgUrl(req.url);
     if (svgUrl === undefined) {
-      return new Response(marked(process.env.README ?? ''), {
+      return new Response("404", {
         headers: { 'content-type': 'text/html' },
       });
     }
